@@ -1,5 +1,5 @@
 import './PrintSheet.css'
-import { safeHttpUrl } from '../../utils'
+import { displayUrl, safeHttpUrl } from '../../utils'
 
 function profileLinks(person) {
   return [
@@ -93,7 +93,7 @@ function CvPrint({ cv }) {
                 {links.map(([label, url]) => (
                   <li key={label}>
                     <b>{label}</b>
-                    <a href={url}>{url.replace(/^https?:\/\//, '')}</a>
+                    <a href={url}>{displayUrl(url)}</a>
                   </li>
                 ))}
               </ul>
@@ -223,7 +223,7 @@ function ApplicationPrint({ document }) {
             {links.map(([label, url]) => (
               <li key={label}>
                 <strong>{label}</strong>
-                <a href={url}>{url.replace(/^https?:\/\//, '')}</a>
+                <a href={url}>{displayUrl(url)}</a>
               </li>
             ))}
           </ul>
@@ -259,7 +259,7 @@ function ApplicationSummaryPrint({ document }) {
               {facts.map(({ label, value, href }) => (
                 <tr key={label}>
                   <th scope="row">{label}</th>
-                  <td>{href ? <a href={href}>{value.replace(/^https?:\/\//, '')}</a> : value}</td>
+                  <td>{href ? <a href={href}>{displayUrl(value)}</a> : value}</td>
                 </tr>
               ))}
             </tbody>

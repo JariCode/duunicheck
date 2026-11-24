@@ -9,7 +9,7 @@ import pdfMakeModule from 'pdfmake/build/pdfmake'
 import dmSans400 from '@expo-google-fonts/dm-sans/400Regular/DMSans_400Regular.ttf?inline'
 import dmSans700 from '@expo-google-fonts/dm-sans/700Bold/DMSans_700Bold.ttf?inline'
 import dmSans800 from '@expo-google-fonts/dm-sans/800ExtraBold/DMSans_800ExtraBold.ttf?inline'
-import { safeHttpUrl } from '../utils'
+import { displayUrl, safeHttpUrl } from '../utils'
 import { pdfFileName } from './printFileName'
 export { pdfFileName }
 
@@ -247,8 +247,6 @@ function roundedBackground(rounded, spans) {
     return canvas.length ? { canvas } : null
   }
 }
-
-const displayUrl = (url) => url.replace(/^https?:\/\//, '')
 
 // profileLinks and replaceLetterFields are the same as in PrintSheet.jsx. They are copied here
 // because a .jsx file that exports anything besides components breaks React Fast Refresh (lint rule
@@ -1000,7 +998,7 @@ function applicationSummaryContent(document) {
         facts.map(({ label: name, value, href }) => [
           label(name),
           href
-            ? text(value.replace(/^https?:\/\//, ''), { ...SUMMARY_CELL, color: '#4f3b70', link: href })
+            ? text(displayUrl(value), { ...SUMMARY_CELL, color: '#4f3b70', link: href })
             : text(value, SUMMARY_CELL),
         ]),
       ),

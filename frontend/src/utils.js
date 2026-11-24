@@ -55,3 +55,7 @@ export const safeHttpUrl = (value) => {
     return ''
   }
 }
+// Link text for printouts. The browser adds a trailing slash after a bare domain (url.href),
+// so it is dropped from the shown text along with the scheme. The href stays as it is.
+export const displayUrl = (url) =>
+  String(url || '').replace(/^https?:\/\//i, '').replace(/\/$/, '')
