@@ -10,6 +10,7 @@ import dmSans400 from '@expo-google-fonts/dm-sans/400Regular/DMSans_400Regular.t
 import dmSans700 from '@expo-google-fonts/dm-sans/700Bold/DMSans_700Bold.ttf?inline'
 import dmSans800 from '@expo-google-fonts/dm-sans/800ExtraBold/DMSans_800ExtraBold.ttf?inline'
 import { displayUrl, safeHttpUrl } from '../utils'
+import { hasClosing as letterHasClosing, hasGreeting as letterHasGreeting } from './letterParts'
 import { pdfFileName } from './printFileName'
 export { pdfFileName }
 
@@ -715,8 +716,8 @@ function applicationContent(document) {
   const links = profileLinks(cv)
   const letterBody = replaceLetterFields(body, { job, cv }).trim()
   const date = new Intl.DateTimeFormat('fi-FI', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date())
-  const hasGreeting = /^(hei|hyvä|arvoisa)\b/im.test(letterBody)
-  const hasClosing = /(ystävällisin terveisin|ystävällisin|terveisin|parhain terveisin)/i.test(letterBody)
+  const hasGreeting = letterHasGreeting(letterBody)
+  const hasClosing = letterHasClosing(letterBody)
   const paragraphs = letterParagraphs(letterBody)
   const contentWidth = PAGE_WIDTH - 2 * LETTER_PAGE_X
 

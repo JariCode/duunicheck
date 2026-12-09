@@ -1,5 +1,6 @@
 import './PrintSheet.css'
 import { displayUrl, safeHttpUrl } from '../../utils'
+import { hasClosing as letterHasClosing, hasGreeting as letterHasGreeting } from '../../utils/letterParts'
 
 function profileLinks(person) {
   return [
@@ -140,8 +141,8 @@ function ApplicationPrint({ document }) {
   const links = profileLinks(cv)
   const letterBody = replaceLetterFields(body, { job, cv }).trim()
   const date = new Intl.DateTimeFormat('fi-FI', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date())
-  const hasGreeting = /^(hei|hyvä|arvoisa)\b/im.test(letterBody)
-  const hasClosing = /(ystävällisin terveisin|ystävällisin|terveisin|parhain terveisin)/i.test(letterBody)
+  const hasGreeting = letterHasGreeting(letterBody)
+  const hasClosing = letterHasClosing(letterBody)
   const paragraphs = letterBody
     ? letterBody
         .split(/\n\s*\n/)
