@@ -1,13 +1,19 @@
 import './PrintSheet.css'
 import { displayUrl, safeHttpUrl } from '../../utils'
-import { hasClosing as letterHasClosing, hasGreeting as letterHasGreeting } from '../../utils/letterParts'
+import {
+  hasClosing as letterHasClosing,
+  hasGreeting as letterHasGreeting,
+  letterLabels,
+  letterLanguage,
+} from '../../utils/letterParts'
 
-function profileLinks(person) {
+// websiteLabel: the cover letter names the website in its own language; elsewhere it is Verkkosivu.
+function profileLinks(person, websiteLabel = 'Verkkosivu') {
   return [
     ['LinkedIn', person.linkedin],
     ['GitHub', person.github],
     ['Portfolio', person.portfolio],
-    ['Verkkosivu', person.website],
+    [websiteLabel, person.website],
   ]
     .map(([label, value]) => [label, safeHttpUrl(value)])
     .filter(([, url]) => url)
@@ -138,9 +144,11 @@ function replaceLetterFields(text, { job, cv }) {
 function ApplicationPrint({ document }) {
   const { job = {}, cv = {}, body = '' } = document
   const contact = [cv.email, cv.phone].filter(Boolean)
-  const links = profileLinks(cv)
   const letterBody = replaceLetterFields(body, { job, cv }).trim()
-  const date = new Intl.DateTimeFormat('fi-FI', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date())
+  // The fixed texts follow the language of the letter (Finnish, English or Swedish).
+  const labels = letterLabels(letterLanguage(letterBody))
+  const links = profileLinks(cv, labels.website)
+  const date = new Intl.DateTimeFormat(labels.locale, { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date())
   const hasGreeting = letterHasGreeting(letterBody)
   const hasClosing = letterHasClosing(letterBody)
   const paragraphs = letterBody
@@ -158,7 +166,7 @@ function ApplicationPrint({ document }) {
 
   return (
     <>
-      <header className="letter-titlebar">HAKUKIRJE</header>
+      <header className="letter-titlebar">{labels.titlebar}</header>
       <header className="letter-sender">
         <div className="letter-sender-name">
           <h1>{cv.fullName}</h1>
@@ -178,12 +186,12 @@ function ApplicationPrint({ document }) {
       <section className="letter-content">
         {job.role && (
           <>
-            <span className="letter-label">Haettava tehtävä</span>
+            <span className="letter-label">{labels.role}</span>
             <h2>{job.role}</h2>
           </>
         )}
         <div className="letter-body">
-          {!hasGreeting && <p>Hei,</p>}
+          {!hasGreeting && <p>{labels.greeting}</p>}
           {paragraphs.map(({ heading, text }, index) =>
             heading ? (
               <section className="letter-text-section" key={`${heading}-${index}`}>
@@ -210,7 +218,7 @@ function ApplicationPrint({ document }) {
           )}
           {!hasClosing && (
             <p className="letter-signoff">
-              Ystävällisin terveisin,
+              {labels.closing}
               <br />
               {cv.fullName}
             </p>
@@ -219,7 +227,7 @@ function ApplicationPrint({ document }) {
       </section>
       {links.length > 0 && (
         <footer className="letter-links">
-          <h2>Linkit</h2>
+          <h2>{labels.links}</h2>
           <ul>
             {links.map(([label, url]) => (
               <li key={label}>

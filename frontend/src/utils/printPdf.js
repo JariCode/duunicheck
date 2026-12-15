@@ -10,7 +10,12 @@ import dmSans400 from '@expo-google-fonts/dm-sans/400Regular/DMSans_400Regular.t
 import dmSans700 from '@expo-google-fonts/dm-sans/700Bold/DMSans_700Bold.ttf?inline'
 import dmSans800 from '@expo-google-fonts/dm-sans/800ExtraBold/DMSans_800ExtraBold.ttf?inline'
 import { displayUrl, safeHttpUrl } from '../utils'
-import { hasClosing as letterHasClosing, hasGreeting as letterHasGreeting } from './letterParts'
+import {
+  hasClosing as letterHasClosing,
+  hasGreeting as letterHasGreeting,
+  letterLabels,
+  letterLanguage,
+} from './letterParts'
 import { pdfFileName } from './printFileName'
 export { pdfFileName }
 
@@ -252,12 +257,12 @@ function roundedBackground(rounded, spans) {
 // profileLinks and replaceLetterFields are the same as in PrintSheet.jsx. They are copied here
 // because a .jsx file that exports anything besides components breaks React Fast Refresh (lint rule
 // react-refresh/only-export-components). Keep the two copies in sync.
-function profileLinks(person) {
+function profileLinks(person, websiteLabel = 'Verkkosivu') {
   return [
     ['LinkedIn', person.linkedin],
     ['GitHub', person.github],
     ['Portfolio', person.portfolio],
-    ['Verkkosivu', person.website],
+    [websiteLabel, person.website],
   ]
     .map(([label, value]) => [label, safeHttpUrl(value)])
     .filter(([, url]) => url)
@@ -713,9 +718,11 @@ function letterLinkItem(label, url, width) {
 function applicationContent(document) {
   const { job = {}, cv = {}, body = '' } = document
   const contact = [cv.email, cv.phone].filter(Boolean)
-  const links = profileLinks(cv)
   const letterBody = replaceLetterFields(body, { job, cv }).trim()
-  const date = new Intl.DateTimeFormat('fi-FI', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date())
+  // The fixed texts follow the language of the letter (Finnish, English or Swedish).
+  const labels = letterLabels(letterLanguage(letterBody))
+  const links = profileLinks(cv, labels.website)
+  const date = new Intl.DateTimeFormat(labels.locale, { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date())
   const hasGreeting = letterHasGreeting(letterBody)
   const hasClosing = letterHasClosing(letterBody)
   const paragraphs = letterParagraphs(letterBody)
@@ -728,7 +735,7 @@ function applicationContent(document) {
       widths: ['*'],
       body: [
         [
-          text('HAKUKIRJE', {
+          text(labels.titlebar, {
             size: 15,
             lineHeight: 1.55,
             weight: 800,
@@ -792,7 +799,7 @@ function applicationContent(document) {
   // margin-bottom 5mm.
   const role =
     job.role && [
-      letterLabel('Haettava tehtävä'),
+      letterLabel(labels.role),
       box(text(job.role, { size: 17, lineHeight: 1.2, weight: 700, color: '#30233e' }), {
         padding: [0, 0, mm(2), 0],
         border: { bottom: [1, '#cfc2dd'] },
@@ -804,7 +811,7 @@ function applicationContent(document) {
   // section with border-left 1mm #d6c9e4, padding 0 0 3mm 4mm and margin-bottom 5mm.
   const bodyText = { size: 10, lineHeight: 1.65, color: '#302d37' }
   const bodyBlocks = [
-    !hasGreeting && text('Hei,', { ...bodyText, margin: [0, 0, 0, mm(4)] }),
+    !hasGreeting && text(labels.greeting, { ...bodyText, margin: [0, 0, 0, mm(4)] }),
     ...paragraphs.map(({ heading, text: paragraph }) =>
       heading
         ? box(
@@ -826,7 +833,7 @@ function applicationContent(document) {
     // .letter-signoff: padding-top 4mm, border-top 1px #e2d9ec. Its margin-top is overridden by
     // `.print-application .letter-body > p`, so only the previous paragraph's 4mm separates it.
     !hasClosing &&
-      box(text(`Ystävällisin terveisin,\n${cv.fullName || ''}`, bodyText), {
+      box(text(`${labels.closing}\n${cv.fullName || ''}`, bodyText), {
         padding: [mm(4), 0, 0, 0],
         border: { top: [px(1), '#e2d9ec'] },
         margin: [0, 0, 0, mm(4)],
@@ -848,7 +855,7 @@ function applicationContent(document) {
     linksFooter = box(
       {
         stack: [
-          text('Linkit', { size: 9, lineHeight: 1.55, weight: 700, color: '#493267', margin: [0, 0, 0, mm(2)] }),
+          text(labels.links, { size: 9, lineHeight: 1.55, weight: 700, color: '#493267', margin: [0, 0, 0, mm(2)] }),
           {
             table: { widths: ['*', '*'], body: rows },
             layout: {
@@ -869,6 +876,8 @@ function applicationContent(document) {
   }
 
   return {
+    // The PDF's language is the letter's language (buildPdfDefinition uses fi-FI for other documents).
+    language: labels.locale,
     pageMargins: [LETTER_PAGE_X, NO_PAGE_MARGIN_Y, LETTER_PAGE_X, NO_PAGE_MARGIN_Y],
     content: [
       titlebar,
@@ -1161,7 +1170,11 @@ async function pdfPhoto(dataUrl) {
 export function pdfTitle(document) {
   const kind = document?.kind || 'notes'
   if (kind === 'cv') return document.cv?.fullName ? `CV – ${document.cv.fullName}` : 'CV'
-  if (kind === 'application') return document.job?.company ? `Hakukirje – ${document.job.company}` : 'Hakukirje'
+  if (kind === 'application') {
+    // Hakukirje, Cover letter or Personligt brev by the language of the letter.
+    const { title } = letterLabels(letterLanguage(document.body))
+    return document.job?.company ? `${title} – ${document.job.company}` : title
+  }
   if (kind === 'applicationSummary') return document.job?.company ? `Hakemus – ${document.job.company}` : 'Hakemus'
   return document?.title || 'DuuniCheck'
 }

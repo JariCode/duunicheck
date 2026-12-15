@@ -1,5 +1,7 @@
 // File names for printed documents. Used by the PDF made on the device (printPdf.js) and as the page
 // title during window.print(), which Chrome, Edge and Firefox offer as the name of the saved PDF.
+import { letterLabels, letterLanguage } from './letterParts.js'
+
 function safeFileName(value) {
   return String(value || '')
     .normalize('NFC')
@@ -22,8 +24,9 @@ export function pdfFileName(document) {
   }
   if (kind === 'cv') return named('CV', document.cv?.fullName || document.title)
   if (kind === 'application')
+    // Hakukirje_…, Cover_letter_… or Personligt_brev_… by the language of the letter.
     return named(
-      'Hakukirje',
+      letterLabels(letterLanguage(document.body)).filePrefix,
       [document.job?.company, document.job?.role].filter(Boolean).join(' ') || document.cv?.fullName,
     )
   if (kind === 'letter') return named('Kirje', document.title)
