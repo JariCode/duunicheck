@@ -21,7 +21,7 @@
     "helmet": "^8.3.0",
     "ipaddr.js": "^2.5.0",
     "mammoth": "1.13.0",
-    "mongoose": "^9.12.0",
+    "mongoose": "^9.14.2",
     "multer": "^2.5.0",
     "openai": "^7.52.0",
     "pdfjs-dist": "6.4.299",
@@ -30,7 +30,7 @@
   "overrides": {
     "uuid": "11.1.1",
     "unzipper": "0.12.5",
-    "glob": "15.0.3",
+    "glob": "15.0.21",
     "rimraf": "6.1.4",
     "archiver-utils": "5.0.2",
     "zip-stream": "7.0.5"
